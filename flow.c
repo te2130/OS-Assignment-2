@@ -463,7 +463,7 @@ void executeFlow(const char *blockName, nodeDef *nodes, int nodeCount, pipeDef *
             if (pid == 0) {
                 char **args = splitCommand(nodes[i].command);
                 execvp(args[0], args);
-                perror("execvp failed\n");
+                fprintf(stderr, "execvp failed\n");
                 freeArgs(args);
                 _exit(1);   
             }    
@@ -689,20 +689,26 @@ int hasCycleUtil(const char *block, nodeDef *nodes, int nodeCount, pipeDef *pipe
     }
 
     if (!hasOutgoing) {
-        int isNodeorFile = 0;
+        int isValid = 0;
         for (int i = 0; i < nodeCount; i++) {
             if (strcmp(nodes[i].name, block) == 0) {
-                isNodeorFile = 1;
+                isValid = 1;
+                break;
+            }
+        }
+        for (int i = 0; i < stderrCount; i++) {
+            if (strcmp(stderrs[i].name, block) == 0) {
+                isValid = 1;
                 break;
             }
         }
         for (int i = 0; i < fileCount; i++) {
             if (strcmp(files[i].name, block) == 0) {
-                isNodeorFile = 1;
+                isValid = 1;
                 break;
             }
         }
-        if (!isNodeorFile) {
+        if (!isValid) {
             return 1;
         }
     }
